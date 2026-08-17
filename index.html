@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Parking Management System</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            margin-bottom: 8px;
+        }
+
+        nav {
+            background: white;
+            padding: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        nav button {
+            padding: 10px 18px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            background: #e5e7eb;
+        }
+
+        nav button:hover {
+            background: #d1d5db;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: 25px auto;
+        }
+
+        .section {
+            display: none;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            padding: 20px;
+            border-radius: 10px;
+            background: #f3f4f6;
+            text-align: center;
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+        }
+
+        .available {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .occupied {
+            color: #dc2626;
+            font-weight: bold;
+        }
+
+        .slot-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .slot {
+            padding: 18px 10px;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: bold;
+            border: 2px solid #ddd;
+        }
+
+        .slot.available-slot {
+            background: #dcfce7;
+            border-color: #16a34a;
+        }
+
+        .slot.occupied-slot {
+            background: #fee2e2;
+            border-color: #dc2626;
+            cursor: not-allowed;
+        }
+
+        .slot.selected {
+            background: #dbeafe;
+            border-color: #2563eb;
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        .primary-btn {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .primary-btn:hover {
+            background: #1d4ed8;
+        }
+
+        .danger-btn {
+            background: #dc2626;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+
+        th {
+            background: #f3f4f6;
+        }
+
+        .fee-box {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 95%;
+            }
+
+            table {
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Smart Parking Management System</h1>
+    <p>Parking • EV Charging • Fee Management</p>
+</header>
+
+<nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('parking')">Park Vehicle</button>
+    <button onclick="showSection('exit')">Vehicle Exit</button>
+    <button onclick="showSection('records')">Records</button>
+    <button onclick="showSection('admin')">Admin</button>
+</nav>
+
+<div class="container">
+
+    <!-- Dashboard -->
+    <section id="dashboard" class="section active">
+
+        <h2>Parking Dashboard</h2>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Normal</h3>
+                <p id="normalCount">8 Available</p>
+            </div>
+
+            <div class="card">
+                <h3>VIP</h3>
+                <p id="vipCount">3 Available</p>
+            </div>
+
+            <div class="card">
+                <h3>EV</h3>
+                <p id="evCount">4 Available</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Vehicles</h3>
+                <p id="totalVehicles">0</p>
+            </div>
+
+        </div>
+
+        <h3>Parking Slots</h3>
+
+        <div id="dashboardSlots" class="slot-container"></div>
+
+    </section>
+
+
+    <!-- Parking -->
+    <section id="parking" class="section">
+
+        <h2>Vehicle Registration & Parking</h2>
+
+        <form onsubmit="registerVehicle(event)">
+
+            <input
+                type="text"
+                id="vehicleNumber"
+                placeholder="Vehicle Number"
+                required
+            >
+
+            <input
+                type="text"
+                id="ownerName"
+                placeholder="Owner Name"
+                required
+            >
+
+            <input
+                type="text"
+                id="phoneNumber"
+                placeholder="Phone Number"
+                required
+            >
+
+            <select id="parkingType" onchange="checkEV()" required>
+
+                <option value="">
+                    Select Parking Type
+                </option>
+
+                <option value="Normal">
+                    Normal Parking - 30 Tk/hour
+                </option>
+
+                <option value="VIP">
+                    VIP Parking - 50 Tk/hour
+                </option>
+
+                <option value="EV">
+                    EV Parking - 40 Tk/hour
+                </option>
+
+            </select>
+
+
+            <div id="chargingOption" style="display:none">
+
+                <label>
+                    <input
+                        type="checkbox"
+                        id="evCharging"
+                    >
+                    Need EV Charging
+                </label>
+
+            </div>
+
+
+            <button
+                type="submit"
+                class="primary-btn"
+            >
+                Check Availability & Park
+            </button>
+
+        </form>
+
+        <div
+            id="parkingMessage"
+            class="message"
+        ></div>
+
+        <div id="slotSelection"></div>
+
+    </section>
+
+
+    <!-- Exit -->
+    <section id="exit" class="section">
+
+        <h2>Vehicle Exit & Fee Calculation</h2>
+
+        <form onsubmit="calculateFee(event)">
+
+            <input
+                type="text"
+                id="exitVehicle"
+                placeholder="Vehicle Number"
+                required
+            >
+
+            <input
+                type="number"
+                id="parkingHours"
+                placeholder="Parking Hours"
+                min="1"
+                required
+            >
+
+            <input
+                type="number"
+                id="chargingHours"
+                placeholder="Charging Hours (if applicable)"
+                min="0"
+                value="0"
+            >
+
+            <button
+                type="submit"
+                class="primary-btn"
+            >
+                Calculate Fee
+            </button>
+
+        </form>
+
+        <div
+            id="feeResult"
+            class="fee-box"
+            style="display:none"
+        ></div>
+
+    </section>
+
+
+    <!-- Records -->
+    <section id="records" class="section">
+
+        <h2>Parking Records</h2>
+
+        <table>
+
+            <thead>
+
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Owner</th>
+                    <th>Type</th>
+                    <th>Slot</th>
+                    <th>Status</th>
+                    <th>Fee</th>
+                </tr>
+
+            </thead>
+
+            <tbody id="recordTable"></tbody>
+
+        </table>
+
+    </section>
+
+
+    <!-- Admin -->
+    <section id="admin" class="section">
+
+        <h2>Admin Panel</h2>
+
+        <form onsubmit="adminLogin(event)">
+
+            <input
+                type="text"
+                id="adminUsername"
+                placeholder="Admin Username"
+                required
+            >
+
+            <input
+                type="password"
+                id="adminPassword"
+                placeholder="Admin Password"
+                required
+            >
+
+            <button
+                type="submit"
+                class="primary-btn"
+            >
+                Login
+            </button>
+
+        </form>
+
+        <div
+            id="adminPanel"
+            style="display:none; margin-top:20px"
+        >
+
+            <h3>Admin Dashboard</h3>
+
+            <div class="cards">
+
+                <div class="card">
+                    <h3>Normal Occupied</h3>
+                    <p id="adminNormal">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>VIP Occupied</h3>
+                    <p id="adminVIP">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>EV Occupied</h3>
+                    <p id="adminEV">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Revenue</h3>
+                    <p id="revenue">0 Tk</p>
+                </div>
+
+            </div>
+
+            <button
+                class="danger-btn"
+                onclick="clearRecords()"
+            >
+                Clear All Records
+            </button>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+    const normalSlots = [
+        "N1","N2","N3","N4",
+        "N5","N6","N7","N8"
+    ];
+
+    const vipSlots = [
+        "V1","V2","V3"
+    ];
+
+    const evSlots = [
+        "E1","E2","E3","E4"
+    ];
+
+
+    let records =
+        JSON.parse(
+            localStorage.getItem("parkingRecords")
+        ) || [];
+
+
+    function showSection(id)
+    {
+        document
+            .querySelectorAll(".section")
+            .forEach(section =>
+            {
+                section.classList.remove("active");
+            });
+
+        document
+            .getElementById(id)
+            .classList.add("active");
+
+        updateDashboard();
+    }
+
+
+    function checkEV()
+    {
+        const type =
+            document.getElementById(
+                "parkingType"
+            ).value;
+
+        document.getElementById(
+            "chargingOption"
+        ).style.display =
+            type === "EV"
+            ? "block"
+            : "none";
+    }
+
+
+    function isOccupied(slot)
+    {
+        return records.some(
+            record =>
+                record.slot === slot &&
+                record.status === "Parked"
+        );
+    }
+
+
+    function getSlots(type)
+    {
+        if (type === "Normal")
+            return normalSlots;
+
+        if (type === "VIP")
+            return vipSlots;
+
+        return evSlots;
+    }
+
+
+    function registerVehicle(event)
+    {
+        event.preventDefault();
+
+        const vehicle =
+            document.getElementById(
+                "vehicleNumber"
+            ).value.trim();
+
+        const owner =
+            document.getElementById(
+                "ownerName"
+            ).value.trim();
+
+        const phone =
+            document.getElementById(
+                "phoneNumber"
+            ).value.trim();
+
+        const type =
+            document.getElementById(
+                "parkingType"
+            ).value;
+
+        const charging =
+            document.getElementById(
+                "evCharging"
+            ).checked;
+
+
+        const alreadyParked =
+            records.some(
+                record =>
+                    record.vehicle === vehicle &&
+                    record.status === "Parked"
+            );
+
+
+        if (alreadyParked)
+        {
+            showMessage(
+                "parkingMessage",
+                "This vehicle is already parked.",
+                false
+            );
+
+            return;
+        }
+
+
+        const available =
+            getSlots(type).filter(
+                slot => !isOccupied(slot)
+            );
+
+
+        if (available.length === 0)
+        {
+            showMessage(
+                "parkingMessage",
+                "Sorry! No available slot for " +
+                type +
+                " parking.",
+                false
+            );
+
+            return;
+        }
+
+
+        showMessage(
+            "parkingMessage",
+            "Available slots found. Please select a slot below.",
+            true
+        );
+
+
+        const selection =
+            document.getElementById(
+                "slotSelection"
+            );
+
+
+        selection.innerHTML =
+            "<h3 style='margin-top:20px'>Select Parking Slot</h3>" +
+            "<div class='slot-container' id='availableSlots'></div>";
+
+
+        const container =
+            document.getElementById(
+                "availableSlots"
+            );
+
+
+        available.forEach(slot =>
+        {
+            const button =
+                document.createElement("div");
+
+            button.className =
+                "slot available-slot";
+
+            button.innerHTML =
+                slot + "<br>Available";
+
+            button.onclick = function()
+            {
+                const record =
+                {
+                    vehicle: vehicle,
+                    owner: owner,
+                    phone: phone,
+                    type: type,
+                    slot: slot,
+                    charging: type === "EV"
+                        ? charging
+                        : false,
+                    status: "Parked",
+                    fee: 0,
+                    entryTime:
+                        new Date().toLocaleString()
+                };
+
+
+                records.push(record);
+
+                saveRecords();
+
+                showMessage(
+                    "parkingMessage",
+                    "Parking confirmed! Slot " +
+                    slot +
+                    " has been assigned.",
+                    true
+                );
+
+
+                selection.innerHTML =
+                    "<div class='fee-box'>" +
+                    "<h3>Parking Confirmed</h3>" +
+                    "<p><b>Vehicle:</b> " +
+                    vehicle +
+                    "</p>" +
+                    "<p><b>Type:</b> " +
+                    type +
+                    "</p>" +
+                    "<p><b>Slot:</b> " +
+                    slot +
+                    "</p>" +
+                    "<p><b>EV Charging:</b> " +
+                    (charging ? "Yes" : "No") +
+                    "</p>" +
+                    "</div>";
+
+
+                updateDashboard();
+
+                document.querySelector(
+                    "#parking form"
+                ).reset();
+
+                document.getElementById(
+                    "chargingOption"
+                ).style.display = "none";
+            };
+
+            container.appendChild(button);
+        });
+    }
+
+
+    function calculateFee(event)
+    {
+        event.preventDefault();
+
+
+        const vehicle =
+            document.getElementById(
+                "exitVehicle"
+            ).value.trim();
+
+
+        const hours =
+            Number(
+                document.getElementById(
+                    "parkingHours"
+                ).value
+            );
+
+
+        const chargingHours =
+            Number(
+                document.getElementById(
+                    "chargingHours"
+                ).value
+            );
+
+
+        const record =
+            records.find(
+                item =>
+                    item.vehicle === vehicle &&
+                    item.status === "Parked"
+            );
+
+
+        if (!record)
+        {
+            alert(
+                "No active parking record found."
+            );
+
+            return;
+        }
+
+
+        let rate = 0;
+
+
+        if (record.type === "Normal")
+            rate = 30;
+
+        else if (record.type === "VIP")
+            rate = 50;
+
+        else
+            rate = 40;
+
+
+        const parkingFee =
+            hours * rate;
+
+
+        const chargingFee =
+            record.charging
+                ? chargingHours * 15
+                : 0;
+
+
+        const total =
+            parkingFee + chargingFee;
+
+
+        record.status = "Exited";
+
+        record.fee = total;
+
+        record.exitTime =
+            new Date().toLocaleString();
+
+        record.parkingHours = hours;
+
+        record.chargingHours =
+            chargingHours;
+
+
+        saveRecords();
+
+
+        const result =
+            document.getElementById(
+                "feeResult"
+            );
+
+
+        result.style.display = "block";
+
+
+        result.innerHTML =
+            "<h3>Parking Receipt</h3>" +
+
+            "<p>Vehicle: " +
+            record.vehicle +
+            "</p>" +
+
+            "<p>Parking Type: " +
+            record.type +
+            "</p>" +
+
+            "<p>Slot: " +
+            record.slot +
+            "</p>" +
+
+            "<p>Parking Fee: " +
+            parkingFee +
+            " Tk</p>" +
+
+            "<p>Charging Fee: " +
+            chargingFee +
+            " Tk</p>" +
+
+            "<hr>" +
+
+            "<h3>Total Fee: " +
+            total +
+            " Tk</h3>";
+
+
+        updateDashboard();
+    }
+
+
+    function updateDashboard()
+    {
+        const normal =
+            records.filter(
+                r =>
+                    r.type === "Normal" &&
+                    r.status === "Parked"
+            ).length;
+
+
+        const vip =
+            records.filter(
+                r =>
+                    r.type === "VIP" &&
+                    r.status === "Parked"
+            ).length;
+
+
+        const ev =
+            records.filter(
+                r =>
+                    r.type === "EV" &&
+                    r.status === "Parked"
+            ).length;
+
+
+        document.getElementById(
+            "normalCount"
+        ).innerText =
+            (normalSlots.length - normal) +
+            " Available";
+
+
+        document.getElementById(
+            "vipCount"
+        ).innerText =
+            (vipSlots.length - vip) +
+            " Available";
+
+
+        document.getElementById(
+            "evCount"
+        ).innerText =
+            (evSlots.length - ev) +
+            " Available";
+
+
+        document.getElementById(
+            "totalVehicles"
+        ).innerText =
+            records.filter(
+                r => r.status === "Parked"
+            ).length;
+
+
+        renderSlots();
+
+        renderRecords();
+
+        updateAdmin();
+    }
+
+
+    function renderSlots()
+    {
+        const container =
+            document.getElementById(
+                "dashboardSlots"
+            );
+
+
+        container.innerHTML = "";
+
+
+        [
+            ...normalSlots,
+            ...vipSlots,
+            ...evSlots
+        ].forEach(slot =>
+        {
+            const div =
+                document.createElement("div");
+
+
+            div.className =
+                "slot " +
+                (
+                    isOccupied(slot)
+                        ? "occupied-slot"
+                        : "available-slot"
+                );
+
+
+            div.innerHTML =
+                slot +
+                "<br>" +
+                (
+                    isOccupied(slot)
+                        ? "Occupied"
+                        : "Available"
+                );
+
+
+            container.appendChild(div);
+        });
+    }
+
+
+    function renderRecords()
+    {
+        const table =
+            document.getElementById(
+                "recordTable"
+            );
+
+
+        table.innerHTML = "";
+
+
+        records.forEach(record =>
+        {
+            const row =
+                document.createElement("tr");
+
+
+            row.innerHTML =
+                "<td>" +
+                record.vehicle +
+                "</td>" +
+
+                "<td>" +
+                record.owner +
+                "</td>" +
+
+                "<td>" +
+                record.type +
+                "</td>" +
+
+                "<td>" +
+                record.slot +
+                "</td>" +
+
+                "<td>" +
+                record.status +
+                "</td>" +
+
+                "<td>" +
+                record.fee +
+                " Tk</td>";
+
+
+            table.appendChild(row);
+        });
+    }
+
+
+    function updateAdmin()
+    {
+        const normal =
+            records.filter(
+                r =>
+                    r.type === "Normal" &&
+                    r.status === "Parked"
+            ).length;
+
+
+        const vip =
+            records.filter(
+                r =>
+                    r.type === "VIP" &&
+                    r.status === "Parked"
+            ).length;
+
+
+        const ev =
+            records.filter(
+                r =>
+                    r.type === "EV" &&
+                    r.status === "Parked"
+            ).length;
+
+
+        const revenue =
+            records.reduce(
+                (sum, r) =>
+                    sum + Number(r.fee || 0),
+                0
+            );
+
+
+        document.getElementById(
+            "adminNormal"
+        ).innerText = normal;
+
+
+        document.getElementById(
+            "adminVIP"
+        ).innerText = vip;
+
+
+        document.getElementById(
+            "adminEV"
+        ).innerText = ev;
+
+
+        document.getElementById(
+            "revenue"
+        ).innerText =
+            revenue + " Tk";
+    }
+
+
+    function adminLogin(event)
+    {
+        event.preventDefault();
+
+
+        const username =
+            document.getElementById(
+                "adminUsername"
+            ).value;
+
+
+        const password =
+            document.getElementById(
+                "adminPassword"
+            ).value;
+
+
+        if (
+            username === "admin" &&
+            password === "1234"
+        )
+        {
+            document.getElementById(
+                "adminPanel"
+            ).style.display = "block";
+
+
+            updateAdmin();
+        }
+        else
+        {
+            alert(
+                "Incorrect username or password."
+            );
+        }
+    }
+
+
+    function clearRecords()
+    {
+        if (
+            confirm(
+                "Are you sure you want to delete all parking records?"
+            )
+        )
+        {
+            records = [];
+
+            saveRecords();
+
+            updateDashboard();
+
+            alert(
+                "All records have been cleared."
+            );
+        }
+    }
+
+
+    function saveRecords()
+    {
+        localStorage.setItem(
+            "parkingRecords",
+            JSON.stringify(records)
+        );
+    }
+
+
+    function showMessage(
+        id,
+        text,
+        success
+    )
+    {
+        const element =
+            document.getElementById(id);
+
+
+        element.innerText = text;
+
+        element.style.display = "block";
+
+        element.className =
+            "message " +
+            (
+                success
+                    ? "success"
+                    : "error"
+            );
+    }
+
+
+    updateDashboard();
+
+</script>
+
+</body>
+</html>
